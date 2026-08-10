@@ -39,8 +39,8 @@ locals {
 
   # Filter out subnets in unsupported zones (like us-east-1e)
   filtered_subnets = [
-  for subnet_id, subnet in data.aws_subnet.all : subnet_id
-  if contains(local.supported_azs, subnet.availability_zone)
+    for subnet_id, subnet in data.aws_subnet.all : subnet_id
+    if contains(local.supported_azs, subnet.availability_zone)
   ]
 
   # Choose subnet list
@@ -110,7 +110,7 @@ resource "aws_eks_cluster" "main" {
   role_arn = aws_iam_role.eks_cluster_role1.arn
 
   access_config {
-    authentication_mode = "API_AND_CONFIG_MAP"  # or "API"
+    authentication_mode = "API_AND_CONFIG_MAP" # or "API"
   }
 
 
@@ -163,10 +163,10 @@ data "aws_caller_identity" "current" {}
 # EKS ACCESS ENTRIES
 ########################################################
 resource "aws_eks_access_entry" "access_entries" {
-  for_each     = var.eks_access_entries
-  cluster_name = aws_eks_cluster.main.name
+  for_each      = var.eks_access_entries
+  cluster_name  = aws_eks_cluster.main.name
   principal_arn = each.key
-  type         = "STANDARD"
+  type          = "STANDARD"
 }
 
 ########################################################
@@ -174,12 +174,12 @@ resource "aws_eks_access_entry" "access_entries" {
 ########################################################
 locals {
   principal_policy_pairs = flatten([
-  for principal, policies in var.eks_access_entries : [
-  for policy in policies : {
-    principal_arn = principal
-    policy_arn    = policy
-  }
-  ]
+    for principal, policies in var.eks_access_entries : [
+      for policy in policies : {
+        principal_arn = principal
+        policy_arn    = policy
+      }
+    ]
   ])
 }
 
@@ -187,10 +187,10 @@ locals {
 # EKS ACCESS POLICY ASSOCIATIONS
 ########################################################
 resource "aws_eks_access_policy_association" "access_policies" {
-  for_each     = { for idx, pair in local.principal_policy_pairs : idx => pair }
-  cluster_name = aws_eks_cluster.main.name
+  for_each      = { for idx, pair in local.principal_policy_pairs : idx => pair }
+  cluster_name  = aws_eks_cluster.main.name
   principal_arn = each.value.principal_arn
-  policy_arn   = each.value.policy_arn
+  policy_arn    = each.value.policy_arn
 
   access_scope {
     type       = "cluster"
